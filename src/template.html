@@ -4,16 +4,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
-<title>Khush's Books · Blogging in 2026</title>
+<title>__APP_NAME__ · Blogging in 2026</title>
 <link rel="icon" type="image/png" href="icon-192.png" />
 <link rel="apple-touch-icon" href="icon-180.png" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Khush's Books" />
-<meta name="application-name" content="Khush's Books" />
+<meta name="apple-mobile-web-app-title" content="__APP_NAME__" />
+<meta name="application-name" content="__APP_NAME__" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="theme-color" content="#0b1e4a" />
+<meta name="theme-color" content="__THEME__" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet" />
@@ -281,7 +281,7 @@
     <div id="ct-parts"></div>
     <div class="section-h" id="cast-h">🧑‍🤝‍🧑 Meet the Cast</div>
     <div id="ct-cast"></div>
-    <div class="section-h">✍️ Khush's Writing Journey</div>
+    <div class="section-h" id="journey-h">✍️ Writing Journey</div>
     <div class="journey"><div class="bars" id="ct-bars"></div></div>
     <div class="footer" id="ct-foot"></div>
   </div>
@@ -327,7 +327,9 @@ const STORE = "khush-storybook:v1";
 const state = Object.assign({ read: {}, last: null, fs: 17.5 }, JSON.parse(localStorage.getItem(STORE) || "{}"));
 const save = () => localStorage.setItem(STORE, JSON.stringify(state));
 const fmtDate = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-const unit = () => saga.kind === "anthology" ? "Episode" : "Chapter";
+const UNITS = { anthology: "Episode", collection: "Story", saga: "Chapter" };
+const unit = (sg = saga) => UNITS[sg.kind] ?? "Chapter";
+const plural = u => u === "Story" ? "stories" : u.toLowerCase() + "s";
 const label = c => c.bonus ? "Bonus Story" : `${unit()} ${c.n} of ${mainChapters.length}`;
 function renderBars(el, perMonth) {
   const max = Math.max(...perMonth.map(m => m[1]));
@@ -340,7 +342,7 @@ function renderBars(el, perMonth) {
   const el = $("#sky"); let h = "";
   for (let i = 0; i < 70; i++) h += `<i class="star" style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s;opacity:${.3+Math.random()*.7}"></i>`;
   [["☁️", 12, 70], ["☁️", 58, 95], ["☁️", 80, 120]].forEach(([e, t, d], i) => h += `<span class="cloud" style="top:${t}%;animation-duration:${d}s;animation-delay:-${i*30}s">${e}</span>`);
-  [["⭐", 8, 18], ["🪙", 88, 22], ["🍄", 6, 78], ["⭐", 90, 70], ["🌙", 82, 8]].forEach(([e, l, t], i) => h += `<span class="floaty" style="left:${l}%;top:${t}%;animation-delay:${i*.7}s">${e}</span>`);
+  [[8, 18], [88, 22], [6, 78], [90, 70], [82, 8]].map(([l, t], i) => [DATA.app.floaties[i % DATA.app.floaties.length], l, t]).forEach(([e, l, t], i) => h += `<span class="floaty" style="left:${l}%;top:${t}%;animation-delay:${i*.7}s">${e}</span>`);
   el.innerHTML = h;
 })();
 
@@ -367,7 +369,7 @@ function renderLibrary() {
     const main = sg.parts.filter(p => !p.bonus).flatMap(p => p.chapters);
     const r = main.filter(c => state.read[c.id]).length;
     return `<div class="shelf-item">${bookHtml(sg, i)}<p class="cover-title">${esc(sg.tagline)}</p>
-      <div class="mini-prog"><div class="progress"><i style="width:${(r / main.length) * 100}%"></i></div><span>${(u => r ? `${r} / ${main.length} ${u} read` : `${main.length} ${u}`)(sg.kind === "anthology" ? "episodes" : "chapters")}</span></div>
+      <div class="mini-prog"><div class="progress"><i style="width:${(r / main.length) * 100}%"></i></div><span>${(u => r ? `${r} / ${main.length} ${u} read` : `${main.length} ${u}`)(plural(unit(sg)))}</span></div>
       <button class="btn gold sm" data-open="${sg.id}">📖 ${r ? "Keep reading" : "Open the book"}</button></div>`;
   }).join("") + DATA.comingSoon.map((b, i) => `<div class="shelf-item">${bookHtml(b, DATA.sagas.length + i, true)}<p class="cover-title">${esc(b.title)} · coming soon</p></div>`).join("");
   $("#lib-foot").textContent = `Updated ${fmtDate(DATA.builtAt)}`;
@@ -387,6 +389,7 @@ function renderContents() {
   const s = saga.stats;
   $("#ct-title").textContent = `${saga.emoji ?? ""} ${saga.title}`;
   document.querySelector(".hero-card").style.background = grad(saga.colors, 140);
+  $("#journey-h").textContent = `✍️ ${DATA.author}'s Writing Journey`;
   $("#ct-sub").textContent = `${saga.subtitle} · by ${DATA.author}`;
   const months = s.perMonth.length;
   $("#ct-stats").innerHTML = [
@@ -496,8 +499,12 @@ function cliffHtml(c) {
     <div class="q">Hope you enjoyed this bonus story!</div>${next ? `<button class="btn gold sm" data-next="${next.id}">Next story ▶</button>` : `<button class="btn gold sm" data-toc>📚 Back to chapters</button>`}</div>
     <div class="done">✓ Story complete</div></div></div>`;
   const anth = saga.kind === "anthology";
+  if (saga.kind === "collection") return `<div class="cliff"><div><div class="card"><span class="tag">📖 THE END 📖</span><blockquote>“${esc(c.cliff)}”</blockquote>
+    <div class="q">${isLastMain ? `${DATA.author} is writing more stories… ✍️` : "💬 What was your favorite part?"}</div>
+    ${next && !isLastMain ? `<button class="btn gold sm" data-next="${next.id}">Story ${next.n} ▶</button>` : `<button class="btn gold sm" data-toc>📚 Back to stories</button>`}</div>
+    <div class="done">✓ Story ${c.n} complete · ${mainChapters.filter(x => state.read[x.id]).length} of ${mainChapters.length} read</div></div></div>`;
   return `<div class="cliff"><div><div class="card"><span class="tag">${anth ? "⭐ EPISODE COMPLETE ⭐" : "🔥 CLIFFHANGER! 🔥"}</span><blockquote>“${esc(c.cliff)}”</blockquote>
-    <div class="q">${isLastMain ? (anth ? "Khush is dreaming up the next server admin… ✍️" : "To be continued… Khush is writing the next chapter right now! ✍️") : (anth ? "🤔 Who should run a server next?" : "🤔 What do you think happens next?")}</div>
+    <div class="q">${isLastMain ? (anth ? `${DATA.author} is dreaming up the next server admin… ✍️` : `To be continued… ${DATA.author} is writing the next chapter right now! ✍️`) : (anth ? "🤔 Who should run a server next?" : "🤔 What do you think happens next?")}</div>
     ${next && !isLastMain ? `<button class="btn gold sm" data-next="${next.id}">${unit()} ${next.n} ▶</button>` : `<button class="btn gold sm" data-toc>📚 Back to chapters</button>`}</div>
     <div class="done">✓ ${unit()} ${c.n} complete · ${mainChapters.filter(x => state.read[x.id]).length} of ${mainChapters.length} read</div></div></div>`;
 }
@@ -512,7 +519,7 @@ function fillPage(el, i) {
 }
 function updateChrome() {
   $("#r-label").textContent = label(cur); $("#r-title").textContent = cur.title;
-  $("#r-pg").textContent = pages[pageIdx] === "__CLIFF__" ? (saga.kind === "anthology" ? "⭐ The End" : "🔥 Cliffhanger") : `Page ${pageIdx + 1} of ${pages.length - 1}`;
+  $("#r-pg").textContent = pages[pageIdx] === "__CLIFF__" ? ({ anthology: "⭐ The End", collection: "📖 The End" }[saga.kind] ?? "🔥 Cliffhanger") : `Page ${pageIdx + 1} of ${pages.length - 1}`;
   $("#r-prog").style.width = `${(pageIdx / (pages.length - 1)) * 100}%`;
   $("#r-prev").disabled = pageIdx === 0 && chapters[0].id === cur.id;
   $("#r-next").style.visibility = pageIdx === pages.length - 1 ? "hidden" : "visible";
@@ -550,7 +557,7 @@ function flip(dir) {
   setTimeout(() => { pageIdx = target; fillPage(front, pageIdx); wrap.remove(); busy = false; updateChrome(); }, 830);
 }
 function celebrate() {
-  const em = ["⭐", "🍄", "🪙", "🎉", "✨", "🏆"];
+  const em = DATA.app.confetti;
   for (let i = 0; i < 26; i++) {
     const s = document.createElement("span"); s.className = "confetti"; s.textContent = em[i % em.length];
     s.style.left = Math.random() * 100 + "vw"; s.style.animationDuration = 1.8 + Math.random() * 1.6 + "s"; s.style.animationDelay = Math.random() * .5 + "s";

@@ -1,13 +1,16 @@
 // Build: fetch published posts from Supabase → render markdown → bake into index.html
-// Usage: ENV_FILE=../network-element-ai/.env.local node scripts/build.mjs
+// Usage: node scripts/build.mjs [author=khush] [outDir=repo root]
+//   e.g. node scripts/build.mjs vansh ../vansh-storybook   (ENV_FILE overrides .env.local path)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import { Marked } from "marked";
-import { AUTHOR, LIBRARY, SAGAS, COMING_SOON, FIXUPS } from "./sagas.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const who = process.argv[2] ?? "khush";
+const outDir = path.resolve(process.argv[3] ?? root);
+const { AUTHOR, APP, LIBRARY, SAGAS, COMING_SOON = [], FIXUPS = [] } = await import(path.join(root, "authors", `${who}.mjs`));
 const envFile = process.env.ENV_FILE ?? path.resolve(root, "../network-element-ai/.env.local");
 const env = Object.fromEntries(
   fs.readFileSync(envFile, "utf8").split("\n")
@@ -51,9 +54,8 @@ const sagas = SAGAS.map((saga) => {
   let n = 0;
   const parts = saga.parts.map((part) => ({
     title: part.title, emoji: part.emoji, bonus: !!part.bonus,
-    chapters: part.chapters.map(([title, emoji]) => {
+    chapters: part.chapters.filter(([title]) => byTitle.has(title) || (console.warn(`⚠️  skipped (not published): "${title}"`), false)).map(([title, emoji]) => {
       const p = byTitle.get(title);
-      if (!p) throw new Error(`Post not found: "${title}"`);
       let content = FIXUPS.reduce((t, [a, b]) => t.split(a).join(b), p.content).replace(/\r\n?/g, "\n").trim().replace(/^#{1,2}[ \t]+[^\n]*\n/, ""); // drop leading H1 (shown in header)
       return {
         id: p.id, n: part.bonus ? null : ++n, title, emoji,
@@ -96,10 +98,19 @@ const blog = {
 };
 const data = { author: AUTHOR.name, library: LIBRARY, blog, builtAt: new Date().toISOString().slice(0, 10), sagas, comingSoon: COMING_SOON };
 const tpl = fs.readFileSync(path.join(root, "src/template.html"), "utf8");
-const json = JSON.stringify(data).replace(/</g, "\\u003c");
-fs.writeFileSync(path.join(root, "index.html"), tpl.replace("/*__DATA__*/null", json));
+const json = JSON.stringify({ ...data, app: APP }).replace(/</g, "\\u003c");
+const html = tpl.replace("/*__DATA__*/null", json).replaceAll("__APP_NAME__", esc(APP.name)).replaceAll("__THEME__", APP.themeColor);
+new Function(html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>"))); // syntax check (throws on error)
+fs.mkdirSync(outDir, { recursive: true });
+fs.writeFileSync(path.join(outDir, "index.html"), html);
+fs.writeFileSync(path.join(outDir, "manifest.webmanifest"), JSON.stringify({
+  name: APP.name, short_name: APP.name, start_url: "./", scope: "./", display: "standalone",
+  background_color: APP.themeColor, theme_color: APP.themeColor,
+  icons: [{ src: "icon-192.png", sizes: "192x192", type: "image/png" }, { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }],
+}, null, 2) + "\n");
+for (const f of [".nojekyll", "robots.txt"]) if (outDir !== root) fs.copyFileSync(path.join(root, f), path.join(outDir, f));
 for (const s of sagas) {
   console.log(`${s.title}: ${s.stats.chapters} chapters, ${s.stats.words} words`);
   console.log("cast:", [...s.cast.heroes, ...s.cast.villains].map((c) => `${c.name}(${c.chapters})`).join(" "));
 }
-console.log("wrote index.html");
+console.log("wrote", path.join(outDir, "index.html"));

@@ -4,7 +4,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "build:vansh": "node scripts/build.mjs vansh ../vansh-storybook"
   },
   "keywords": [],
   "author": "",

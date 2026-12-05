@@ -1,5 +1,6 @@
 // Saga definitions: parts → chapters (matched by exact post title, in reading order).
 export const AUTHOR = { name: "Khush", userName: "Khush" };
+export const APP = { name: "Khush's Books", themeColor: "#0b1e4a", floaties: ["⭐", "🪙", "🍄", "⭐", "🌙"], confetti: ["⭐", "🍄", "🪙", "🎉", "✨", "🏆"] };
 export const LIBRARY = { title: "Khush's Books", subtitle: "✍️ Blogging in 2026 · a young writer's journey" };
 
 export const SAGAS = [
@@ -79,6 +80,7 @@ export const SAGAS = [
           ["Infiltrating Bowser's Castle: A Race Against Time", "🏰"],
           ["The Final Confrontation: Triumph Over Bowser and the Shadows of Glhom", "👑"],
           ["Fortress Zokket", "⚔️"],
+          ["Battle with Zokket and the Extension Corps", "💥"],
         ],
       },
       {
@@ -88,6 +90,7 @@ export const SAGAS = [
         chapters: [
           ["The Great Mushroom Kingdom Traffic Jam of 2005", "🚦"],
           ["Mario's Trophy Case", "🏆"],
+          ["Gorgeon vs. Mario", "🏁"],
         ],
       },
     ],
@@ -163,7 +166,6 @@ export const SAGAS = [
           ["Ewe-nique Adventures: If a Sheep Ran a Minecraft Server", "🐑"],
           ["If a Squid or Glow Squid Ran a Minecraft Server", "🦑"],
           ["If a Chicken Jockey Ran a Minecraft Server: A Coop of Chaos! 🐔💥", "🐔"],
-          ["If a Sulfur Cube Ran a Minecraft Server", "🟨"],
         ],
       },
       {
