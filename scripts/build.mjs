@@ -72,11 +72,11 @@ const sagas = SAGAS.map((saga) => {
     return hits.length ? { name, chapters: hits.length, first: hits[0].n, firstTitle: hits[0].title } : null;
   };
   const cast = {
-    heroes: saga.cast.heroes.map(castCount).filter(Boolean),
-    villains: saga.cast.villains.map(castCount).filter(Boolean),
+    heroes: (saga.cast?.heroes ?? []).map(castCount).filter(Boolean),
+    villains: (saga.cast?.villains ?? []).map(castCount).filter(Boolean),
   };
   return {
-    id: saga.id, title: saga.title, subtitle: saga.subtitle, tagline: saga.tagline, theme: saga.theme,
+    id: saga.id, title: saga.title, subtitle: saga.subtitle, tagline: saga.tagline, theme: saga.theme, emoji: saga.emoji, colors: saga.colors,
     parts, cast,
     stats: {
       chapters: main.length,

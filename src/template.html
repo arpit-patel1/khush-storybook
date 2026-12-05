@@ -72,13 +72,13 @@
     position: absolute; inset: 6px 0 6px 10px; border-radius: 4px 12px 12px 4px; transform: translateZ(-18px);
     background: repeating-linear-gradient(90deg, #fffdf6 0 2px, #e8dcc0 2px 3px); box-shadow: 0 30px 60px rgba(0,0,0,.5);
   }
-  .book3d .back { position: absolute; inset: 0; border-radius: 6px 16px 16px 6px; background: var(--red-d); transform: translateZ(-26px); }
+  .book3d .back { position: absolute; inset: 0; border-radius: 6px 16px 16px 6px; background: var(--c3, #9e1411); transform: translateZ(-26px); }
   .book3d .front {
     position: absolute; inset: 0; border-radius: 6px 16px 16px 6px; transform-origin: left center; transform: translateZ(2px);
     background:
       radial-gradient(circle at 20% 15%, rgba(255,255,255,.35), transparent 35%),
       radial-gradient(circle, rgba(255,255,255,.12) 2px, transparent 2.5px) 0 0 / 22px 22px,
-      linear-gradient(160deg, #ff4f4a 0%, var(--red) 45%, #9e1411 100%);
+      linear-gradient(160deg, var(--c1, #ff4f4a) 0%, var(--c2, #e52521) 45%, var(--c3, #9e1411) 100%);
     box-shadow: inset 10px 0 0 rgba(0,0,0,.18), inset 13px 0 0 rgba(255,255,255,.15), 0 20px 50px rgba(0,0,0,.45);
     display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 22px 18px 20px 30px;
     transition: transform 1.1s cubic-bezier(.6,.05,.3,1); backface-visibility: hidden;
@@ -94,6 +94,29 @@
   .shine::after { content: ""; position: absolute; top: -50%; left: -60%; width: 40%; height: 200%; transform: rotate(20deg);
     background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); animation: shine 4.5s ease-in-out infinite; }
   @keyframes shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+  .lib { max-width: 980px; margin: 0 auto; text-align: center; }
+  .lib-head h1 { margin: 6px 0 4px; font-size: clamp(2rem, 8vw, 3rem); text-shadow: 0 4px 0 rgba(0,0,0,.35), 0 0 30px rgba(255,220,120,.35); }
+  .lib-head p { margin: 0; color: #dfe6ff; font-weight: 500; }
+  .lib-badge { font-size: 54px; animation: bob 3.5s ease-in-out infinite; display: inline-block; }
+  .lib-stats { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 18px 0 30px; }
+  .lib-stats span { background: rgba(255,255,255,.12); padding: .45em 1em; border-radius: 999px; font-weight: 600; font-size: .9rem; }
+  .lib-stats b { color: var(--gold); }
+  .shelf-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px 22px; justify-items: center; }
+  .shelf-item { display: grid; justify-items: center; gap: 14px; width: 100%; max-width: 300px; }
+  .shelf-item .stage { position: relative; padding-bottom: 18px; }
+  .shelf-item .stage::after { content: ""; position: absolute; left: -26px; right: -26px; bottom: 0; height: 14px; border-radius: 4px;
+    background: linear-gradient(180deg, #a86b3c, #6b3f1d); box-shadow: 0 10px 20px rgba(0,0,0,.45); }
+  .book3d.mini { width: min(62vw, 220px); }
+  .book3d.mini .front { padding: 16px 12px 14px 22px; }
+  .book3d.mini .front h1 { font-size: 1.45rem; }
+  .book3d.mini .front h2 { font-size: .85rem; }
+  .book3d.mini .front .emblem { font-size: 60px; }
+  .book3d.mini .front .badge, .book3d.mini .front .by { font-size: .7rem; }
+  .book3d.soon { cursor: default; filter: saturate(.55) brightness(.75); }
+  .book3d.soon .front::before { content: "🔒 Coming soon"; position: absolute; top: 46%; left: 50%; transform: translate(-50%,-50%) rotate(-8deg); z-index: 2;
+    background: #111827; color: #fff; padding: .4em .9em; border-radius: 10px; font-size: .85rem; white-space: nowrap; box-shadow: 0 4px 0 #000; }
+  .mini-prog { width: 100%; max-width: 230px; display: grid; gap: 6px; font-size: .8rem; color: #ffe8a3; font-weight: 600; }
+  .mini-prog .progress { height: 10px; }
   .cover-title { font-size: clamp(1.1rem, 4vw, 1.35rem); font-weight: 600; color: #dfe6ff; max-width: 34ch; margin: 0; }
   .shelf { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   .shelf .soon { background: rgba(255,255,255,.1); border: 2px dashed rgba(255,255,255,.3); padding: 10px 14px; border-radius: 14px; font-size: .9rem; color: #dfe6ff; }
@@ -220,28 +243,13 @@
 <body>
 <div class="sky" id="sky"></div>
 
-<!-- COVER -->
+<!-- LIBRARY -->
 <section class="screen" id="cover">
-  <div class="cover-wrap">
-    <div class="stage">
-      <div class="book3d" id="book3d" role="button" aria-label="Open the book" tabindex="0">
-        <div class="back"></div>
-        <div class="pages-edge"></div>
-        <div class="front">
-          <div class="shine"></div>
-          <span class="badge">★ Book One ★</span>
-          <div class="emblem">🍄</div>
-          <div>
-            <h1 id="cv-title"></h1>
-            <h2 id="cv-sub"></h2>
-          </div>
-          <span class="by" id="cv-by"></span>
-        </div>
-      </div>
-    </div>
-    <p class="cover-title" id="cv-tag"></p>
-    <button class="btn gold" id="open-btn">📖 Open the Book</button>
-    <div class="shelf" id="shelf"></div>
+  <div class="lib">
+    <div class="lib-head"><span class="lib-badge">📚</span><h1 id="lib-title"></h1><p id="lib-sub"></p></div>
+    <div class="lib-stats" id="lib-stats"></div>
+    <div class="shelf-row" id="shelf"></div>
+    <div class="footer" id="lib-foot"></div>
   </div>
 </section>
 
@@ -249,7 +257,7 @@
 <section class="screen" id="contents">
   <div class="wrap">
     <div class="topbar">
-      <button class="btn ghost sm" data-go="#/">← Cover</button>
+      <button class="btn ghost sm" data-go="#/">← Library</button>
       <button class="btn ghost sm" id="share-btn">🔗 Share</button>
     </div>
     <div class="hero-card">
@@ -264,7 +272,7 @@
     </div>
     <div class="section-h">📚 Chapters</div>
     <div id="ct-parts"></div>
-    <div class="section-h">🧑‍🤝‍🧑 Meet the Cast</div>
+    <div class="section-h" id="cast-h">🧑‍🤝‍🧑 Meet the Cast</div>
     <div id="ct-cast"></div>
     <div class="section-h">✍️ Khush's Writing Journey</div>
     <div class="journey"><div class="bars" id="ct-bars"></div></div>
@@ -296,9 +304,16 @@
 
 <script>
 const DATA = /*__DATA__*/null;
-const saga = DATA.sagas[0];
-const chapters = saga.parts.flatMap(p => p.chapters.map(c => ({ ...c, part: p.title, bonus: p.bonus })));
-const mainChapters = chapters.filter(c => !c.bonus);
+let saga = null, chapters = [], mainChapters = [];
+const sagaOf = {}; DATA.sagas.forEach(sg => sg.parts.forEach(p => p.chapters.forEach(c => sagaOf[c.id] = sg.id)));
+function useSaga(id) {
+  const sg = DATA.sagas.find(x => x.id === id) || DATA.sagas[0];
+  if (sg === saga) return;
+  saga = sg; cur = null;
+  chapters = sg.parts.flatMap(p => p.chapters.map(c => ({ ...c, part: p.title, bonus: p.bonus })));
+  mainChapters = chapters.filter(c => !c.bonus);
+}
+const grad = (c, deg = 160) => `linear-gradient(${deg}deg, ${c[0]} 0%, ${c[1]} 45%, ${c[2]} 100%)`;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
 const STORE = "khush-storybook:v1";
@@ -316,25 +331,46 @@ const label = c => c.bonus ? "Bonus Story" : `Chapter ${c.n} of ${mainChapters.l
   el.innerHTML = h;
 })();
 
-/* ---------- Cover ---------- */
-$("#cv-title").textContent = saga.title;
-$("#cv-sub").textContent = saga.subtitle;
-$("#cv-by").textContent = `✍️ Written by ${DATA.author}`;
-$("#cv-tag").textContent = saga.tagline;
-$("#shelf").innerHTML = DATA.comingSoon.map(b => `<div class="soon">${b.emoji} <b>${esc(b.title)}</b>Coming soon</div>`).join("");
-function openBook() {
-  const b = $("#book3d"); if (b.classList.contains("open")) return;
-  b.classList.add("open");
-  setTimeout(() => { location.hash = "#/book"; b.classList.remove("open"); }, 1150);
+/* ---------- Library ---------- */
+const ORD = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
+function bookHtml({ id, title, subtitle, emoji, colors }, i, soon) {
+  return `<div class="stage"><div class="book3d mini ${soon ? "soon" : ""}" ${soon ? "" : `data-saga="${id}" role="button" tabindex="0" aria-label="Open ${esc(title)}"`}
+    style="--c1:${colors[0]};--c2:${colors[1]};--c3:${colors[2]};animation-delay:-${i * 1.7}s">
+    <div class="back"></div><div class="pages-edge"></div>
+    <div class="front"><div class="shine"></div><span class="badge">★ Book ${ORD[i] ?? i + 1} ★</span><div class="emblem">${emoji}</div>
+      <div><h1>${esc(title)}</h1><h2>${esc(subtitle)}</h2></div><span class="by">✍️ by ${esc(DATA.author)}</span></div>
+  </div></div>`;
 }
-$("#book3d").onclick = openBook; $("#open-btn").onclick = openBook;
-$("#book3d").onkeydown = e => (e.key === "Enter" || e.key === " ") && openBook();
+function renderLibrary() {
+  $("#lib-title").textContent = `${DATA.author}'s Library`;
+  $("#lib-sub").textContent = `Stories written by ${DATA.author}`;
+  const all = DATA.sagas.flatMap(sg => sg.parts.flatMap(p => p.chapters));
+  const words = DATA.sagas.reduce((a, sg) => a + sg.stats.words, 0);
+  $("#lib-stats").innerHTML = `<span>📚 <b>${DATA.sagas.length}</b> book${DATA.sagas.length > 1 ? "s" : ""}</span><span>📖 <b>${all.length}</b> stories</span><span>✍️ <b>${words.toLocaleString()}</b> words</span>`;
+  $("#shelf").innerHTML = DATA.sagas.map((sg, i) => {
+    const main = sg.parts.filter(p => !p.bonus).flatMap(p => p.chapters);
+    const r = main.filter(c => state.read[c.id]).length;
+    return `<div class="shelf-item">${bookHtml(sg, i)}<p class="cover-title">${esc(sg.tagline)}</p>
+      <div class="mini-prog"><div class="progress"><i style="width:${(r / main.length) * 100}%"></i></div><span>${r ? `${r} / ${main.length} chapters read` : `${main.length} chapters`}</span></div>
+      <button class="btn gold sm" data-open="${sg.id}">📖 ${r ? "Keep reading" : "Open the book"}</button></div>`;
+  }).join("") + DATA.comingSoon.map((b, i) => `<div class="shelf-item">${bookHtml(b, DATA.sagas.length + i, true)}<p class="cover-title">${esc(b.title)} · coming soon</p></div>`).join("");
+  $("#lib-foot").textContent = `Updated ${fmtDate(DATA.builtAt)}`;
+  document.querySelectorAll("[data-saga]").forEach(el => { el.onclick = () => openBook(el.dataset.saga); el.onkeydown = e => (e.key === "Enter" || e.key === " ") && openBook(el.dataset.saga); });
+  document.querySelectorAll("[data-open]").forEach(el => el.onclick = () => openBook(el.dataset.open));
+}
+function openBook(id) {
+  const b = document.querySelector(`[data-saga="${id}"]`); if (!b || b.classList.contains("open")) return;
+  b.classList.add("open");
+  setTimeout(() => { location.hash = `#/book/${id}`; b.classList.remove("open"); }, 1150);
+}
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => location.hash = b.dataset.go);
 
 /* ---------- Contents ---------- */
 function nextUnread() { return mainChapters.find(c => !state.read[c.id]) || chapters.find(c => !state.read[c.id]); }
 function renderContents() {
   const s = saga.stats;
-  $("#ct-title").textContent = `${saga.title}`;
+  $("#ct-title").textContent = `${saga.emoji ?? ""} ${saga.title}`;
+  document.querySelector(".hero-card").style.background = grad(saga.colors, 140);
   $("#ct-sub").textContent = `${saga.subtitle} · by ${DATA.author}`;
   const months = s.perMonth.length;
   $("#ct-stats").innerHTML = [
@@ -363,6 +399,8 @@ function renderContents() {
   const palette = ["#f87171", "#60a5fa", "#34d399", "#fbbf24", "#a78bfa", "#f472b6", "#22d3ee", "#fb923c"];
   const person = (p, i, villain) => `<div class="person"><span class="av" style="background:${villain ? "#3f3f46" : palette[i % palette.length]};color:${villain ? "#fca5a5" : "#1f2937"}">${esc(p.name[0])}</span>
     <div><b>${esc(p.name)}</b><span>${p.chapters} chapter${p.chapters > 1 ? "s" : ""} · first in Ch ${p.first}</span></div></div>`;
+  const hasCast = saga.cast.heroes.length + saga.cast.villains.length > 0;
+  $("#cast-h").style.display = $("#ct-cast").style.display = hasCast ? "" : "none";
   $("#ct-cast").innerHTML = `<div class="cast-label">⭐ Heroes & friends</div><div class="cast">${saga.cast.heroes.map((p, i) => person(p, i)).join("")}</div>
     <div class="cast-label">😈 Villains</div><div class="cast">${saga.cast.villains.map((p, i) => person(p, i, true)).join("")}</div>`;
   const max = Math.max(...s.perMonth.map(m => m[1]));
@@ -455,7 +493,7 @@ function fillPage(el, i) {
   if (html === "__CLIFF__") { inner.innerHTML = cliffHtml(cur); el.querySelector(".foot").textContent = ""; }
   else { inner.innerHTML = html; el.querySelector(".foot").textContent = `— ${i + 1} —`; }
   inner.querySelectorAll("[data-next]").forEach(b => b.onclick = e => { e.stopPropagation(); go(b.dataset.next, 0); });
-  inner.querySelectorAll("[data-toc]").forEach(b => b.onclick = e => { e.stopPropagation(); location.hash = "#/book"; });
+  inner.querySelectorAll("[data-toc]").forEach(b => b.onclick = e => { e.stopPropagation(); location.hash = `#/book/${saga.id}`; });
 }
 function updateChrome() {
   $("#r-label").textContent = label(cur); $("#r-title").textContent = cur.title;
@@ -505,12 +543,12 @@ function celebrate() {
   }
 }
 $("#r-next").onclick = () => flip(1); $("#r-prev").onclick = () => flip(-1);
-$("#r-back").onclick = () => location.hash = "#/book";
+$("#r-back").onclick = () => location.hash = `#/book/${saga.id}`;
 $("#r-font").onclick = () => { state.fs = state.fs >= 21 ? 15.5 : state.fs + 1.5; save(); const keep = pageIdx / Math.max(1, pages.length - 1); cur && openChapter(cur.id, Math.round(keep * (paginate(cur).length - 1))); toast(`Text size ${Math.round(state.fs)}`); };
 $("#book-area").addEventListener("click", e => { if (e.target.closest("button")) return; const r = e.currentTarget.getBoundingClientRect(); flip(e.clientX - r.left < r.width * 0.33 ? -1 : 1); });
 let tx = null; $("#book-area").addEventListener("touchstart", e => tx = e.touches[0].clientX, { passive: true });
 $("#book-area").addEventListener("touchend", e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 45) { e.preventDefault(); flip(dx < 0 ? 1 : -1); } });
-document.addEventListener("keydown", e => { if (!$("#reader").classList.contains("active")) return; if (e.key === "ArrowRight" || e.key === " ") flip(1); if (e.key === "ArrowLeft") flip(-1); if (e.key === "Escape") location.hash = "#/book"; });
+document.addEventListener("keydown", e => { if (!$("#reader").classList.contains("active")) return; if (e.key === "ArrowRight" || e.key === " ") flip(1); if (e.key === "ArrowLeft") flip(-1); if (e.key === "Escape") location.hash = `#/book/${saga.id}`; });
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (cur && $("#reader").classList.contains("active")) { const keep = pageIdx / Math.max(1, pages.length - 1); pages = paginate(cur); pageIdx = Math.round(keep * (pages.length - 1)); fillPage($("#pg-front"), pageIdx); updateChrome(); } }, 200); });
 
 /* ---------- Router ---------- */
@@ -519,9 +557,9 @@ function show(id) { document.querySelectorAll(".screen").forEach(s => s.classLis
 async function route() {
   const h = location.hash;
   const m = h.match(/^#\/read\/([^/]+)\/?([^/]*)/);
-  if (m) { show("reader"); await document.fonts.ready; openChapter(m[1], m[2]); }
-  else if (h.startsWith("#/book")) { show("contents"); renderContents(); }
-  else show("cover");
+  if (m && sagaOf[m[1]]) { useSaga(sagaOf[m[1]]); show("reader"); await document.fonts.ready; openChapter(m[1], m[2]); }
+  else if (h.startsWith("#/book")) { useSaga(h.split("/")[2]); show("contents"); renderContents(); }
+  else { show("cover"); renderLibrary(); }
 }
 addEventListener("hashchange", route); route();
 </script>

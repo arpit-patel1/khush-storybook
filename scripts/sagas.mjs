@@ -8,6 +8,8 @@ export const SAGAS = [
     subtitle: "A Mario & Luigi Saga",
     tagline: "Moon gates, sky fortresses, a ticking Ghlom Shockwave… and one very brave cart.",
     theme: "mario",
+    emoji: "🍄",
+    colors: ["#ff4f4a", "#e52521", "#9e1411"],
     parts: [
       {
         title: "Prologue: World Adventures",
@@ -96,8 +98,8 @@ export const SAGAS = [
 ];
 
 export const COMING_SOON = [
-  { title: "Camel SMP", subtitle: "Rise of a Server", emoji: "🐫" },
-  { title: "If X Ran a Minecraft Server", subtitle: "The Anthology", emoji: "🧱" },
+  { title: "Camel SMP", subtitle: "Rise of a Server", emoji: "🐫", colors: ["#f6c56b", "#d99a3a", "#8a5a1c"] },
+  { title: "If X Ran a Minecraft Server", subtitle: "The Anthology", emoji: "🧱", colors: ["#6fcf5a", "#3e9b35", "#1f5a1c"] },
 ];
 
 // Build-time text fixes (AI glitches in source posts); blog posts stay untouched.
