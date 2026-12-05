@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import { Marked } from "marked";
-import { AUTHOR, SAGAS, COMING_SOON, FIXUPS } from "./sagas.mjs";
+import { AUTHOR, LIBRARY, SAGAS, COMING_SOON, FIXUPS } from "./sagas.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const envFile = process.env.ENV_FILE ?? path.resolve(root, "../network-element-ai/.env.local");
@@ -74,9 +74,10 @@ const sagas = SAGAS.map((saga) => {
   const cast = {
     heroes: (saga.cast?.heroes ?? []).map(castCount).filter(Boolean),
     villains: (saga.cast?.villains ?? []).map(castCount).filter(Boolean),
+    labels: saga.cast?.labels ?? ["⭐ Heroes & friends", "😈 Villains"],
   };
   return {
-    id: saga.id, title: saga.title, subtitle: saga.subtitle, tagline: saga.tagline, theme: saga.theme, emoji: saga.emoji, colors: saga.colors,
+    id: saga.id, title: saga.title, subtitle: saga.subtitle, tagline: saga.tagline, theme: saga.theme, kind: saga.kind ?? "saga", emoji: saga.emoji, colors: saga.colors,
     parts, cast,
     stats: {
       chapters: main.length,
@@ -87,7 +88,13 @@ const sagas = SAGAS.map((saga) => {
   };
 });
 
-const data = { author: AUTHOR.name, builtAt: new Date().toISOString().slice(0, 10), sagas, comingSoon: COMING_SOON };
+const blog = {
+  posts: posts.length,
+  words: posts.reduce((a, p) => a + wordCount(p.content), 0),
+  first: posts[0].created_at.slice(0, 10),
+  perMonth: Object.entries(posts.reduce((m, p) => ((m[p.created_at.slice(0, 7)] = (m[p.created_at.slice(0, 7)] ?? 0) + 1), m), {})),
+};
+const data = { author: AUTHOR.name, library: LIBRARY, blog, builtAt: new Date().toISOString().slice(0, 10), sagas, comingSoon: COMING_SOON };
 const tpl = fs.readFileSync(path.join(root, "src/template.html"), "utf8");
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
 fs.writeFileSync(path.join(root, "index.html"), tpl.replace("/*__DATA__*/null", json));

@@ -1,5 +1,6 @@
 // Saga definitions: parts → chapters (matched by exact post title, in reading order).
 export const AUTHOR = { name: "Khush", userName: "Khush" };
+export const LIBRARY = { title: "Khush's Books", subtitle: "✍️ Blogging in 2026 · a young writer's journey" };
 
 export const SAGAS = [
   {
@@ -95,12 +96,94 @@ export const SAGAS = [
       villains: ["Bowser", "Zokket", "Mega Sharkbone", "Roy", "Wendy", "Iggy", "Lemmy", "Larry", "Hammer Bro", "Monty Mole"],
     },
   },
+  {
+    id: "camel-smp",
+    title: "Camel SMP",
+    subtitle: "Rise of a Server",
+    tagline: "A desert server, a legendary admin, 100,000 players… and griefers at the gates.",
+    emoji: "🐫",
+    colors: ["#f6c56b", "#d99a3a", "#8a5a1c"],
+    parts: [
+      {
+        title: "Season 1: The Rise",
+        emoji: "🌅",
+        chapters: [
+          ["The Legend of Camel Husk: Running a Minecraft Server", "🐫"],
+          ["The Unstoppable Rise of Camel Husk's SMP", "📈"],
+          ["Camel SMP Surpasses 100,000 Players: Is Hypixel's Crown at Risk? 👑", "👑"],
+          ["The Epic Showdown: Camel SMP vs. Hypixel - A Battle for Minecraft Supremacy!", "⚔️"],
+        ],
+      },
+      {
+        title: "Season 2: Life on the Server",
+        emoji: "🏜️",
+        chapters: [
+          ["A Day in the Life: From Noob to Pro in Camel SMP", "🏡"],
+          ["The Looming Crisis of Camel SMP: A Server on the Brink", "😱"],
+          ["Camel SMP Is Booming: Is This Its Peak? 🐫", "🌅"],
+        ],
+      },
+    ],
+    cast: {
+      labels: ["🐫 Server crew", "⚔️ Rivals & troublemakers"],
+      heroes: ["Camel Husk"],
+      villains: ["Hypixel", "Griefers"],
+    },
+  },
+  {
+    id: "if-x-ran-a-server",
+    kind: "anthology",
+    title: "If X Ran a Minecraft Server",
+    subtitle: "The Anthology",
+    tagline: "Endermen admins, potato-loving legends, a sheep in charge… who runs the server today?",
+    emoji: "🧱",
+    colors: ["#6fcf5a", "#3e9b35", "#1f5a1c"],
+    parts: [
+      {
+        title: "Legends & Creators in Charge",
+        emoji: "👑",
+        chapters: [
+          ["If Minecraft Steve Ran a Minecraft Server", "⛏️"],
+          ["If Mario Ran a Minecraft Server", "🍄"],
+          ["If Technoblade Ran a Minecraft Server", "🥔"],
+          ["If a Minecraft Server Was Run by Notch", "🕰️"],
+          ["If Jeb_ Ran a Minecraft Server", "🌿"],
+          ["If Mumbo Jumbo Ran a Minecraft Server: A Redstone Engineer's Playground", "🔴"],
+          ["If a Random Player Ran a Minecraft SMP", "🎲"],
+        ],
+      },
+      {
+        title: "Mobs in Charge",
+        emoji: "🐾",
+        chapters: [
+          ["If an Enderman Ran a Minecraft Server", "🟣"],
+          ["When Pigs Fly: A Minecraft Server Run by Porky", "🐷"],
+          ["If a Pillager Ran a Minecraft Server: A Guide to Unconventional Server Management", "🏹"],
+          ["If a Wither Skeleton Ran a Minecraft Server", "💀"],
+          ["Ewe-nique Adventures: If a Sheep Ran a Minecraft Server", "🐑"],
+          ["If a Squid or Glow Squid Ran a Minecraft Server", "🦑"],
+          ["If a Chicken Jockey Ran a Minecraft Server: A Coop of Chaos! 🐔💥", "🐔"],
+          ["If a Sulfur Cube Ran a Minecraft Server", "🟨"],
+        ],
+      },
+      {
+        title: "Bonus: Wild Server Ideas",
+        emoji: "💡",
+        bonus: true,
+        chapters: [
+          ["Skyblock Archipelago: A Minecraft Server Concept", "🏝️"],
+          ["Unleashing Chaos: When Minecraft SMPs Get Randomized Loot Tables", "🎁"],
+          ["A World of Wonders: Exploring a Structures-Only Minecraft Server", "🏛️"],
+          ["Surviving the Six-Chunk Wilderness: A Minecraft Server's Unique Challenge", "🗺️"],
+          ["Villager-Powered Economy: A Minecraft Server's Trade Log Secrets", "💚"],
+          ["If 100 Players in Minecraft Had to Manhunt Each Other 💥", "🏃"],
+        ],
+      },
+    ],
+  },
 ];
 
-export const COMING_SOON = [
-  { title: "Camel SMP", subtitle: "Rise of a Server", emoji: "🐫", colors: ["#f6c56b", "#d99a3a", "#8a5a1c"] },
-  { title: "If X Ran a Minecraft Server", subtitle: "The Anthology", emoji: "🧱", colors: ["#6fcf5a", "#3e9b35", "#1f5a1c"] },
-];
+export const COMING_SOON = [];
 
 // Build-time text fixes (AI glitches in source posts); blog posts stay untouched.
 export const FIXUPS = [["Toadette's精准投掷", "Toadette's precise throws"]];

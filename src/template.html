@@ -4,14 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
-<title>Khush's Storybook</title>
+<title>Khush's Books · Blogging in 2026</title>
 <link rel="icon" type="image/png" href="icon-192.png" />
 <link rel="apple-touch-icon" href="icon-180.png" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Zokket" />
-<meta name="application-name" content="Zokket" />
+<meta name="apple-mobile-web-app-title" content="Khush's Books" />
+<meta name="application-name" content="Khush's Books" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="theme-color" content="#0b1e4a" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -117,6 +117,7 @@
     background: #111827; color: #fff; padding: .4em .9em; border-radius: 10px; font-size: .85rem; white-space: nowrap; box-shadow: 0 4px 0 #000; }
   .mini-prog { width: 100%; max-width: 230px; display: grid; gap: 6px; font-size: .8rem; color: #ffe8a3; font-weight: 600; }
   .mini-prog .progress { height: 10px; }
+  .lib-sec { justify-content: center; margin-top: 50px; }
   .cover-title { font-size: clamp(1.1rem, 4vw, 1.35rem); font-weight: 600; color: #dfe6ff; max-width: 34ch; margin: 0; }
   .shelf { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   .shelf .soon { background: rgba(255,255,255,.1); border: 2px dashed rgba(255,255,255,.3); padding: 10px 14px; border-radius: 14px; font-size: .9rem; color: #dfe6ff; }
@@ -249,6 +250,12 @@
     <div class="lib-head"><span class="lib-badge">📚</span><h1 id="lib-title"></h1><p id="lib-sub"></p></div>
     <div class="lib-stats" id="lib-stats"></div>
     <div class="shelf-row" id="shelf"></div>
+    <div class="section-h lib-sec">📈 Blogging Journey 2026</div>
+    <div class="journey">
+      <div class="lib-stats" id="lib-jstats" style="margin:0 0 18px"></div>
+      <div class="bars" id="lib-bars"></div>
+      <div class="footer" style="margin-top:10px">Posts published each month</div>
+    </div>
     <div class="footer" id="lib-foot"></div>
   </div>
 </section>
@@ -320,7 +327,13 @@ const STORE = "khush-storybook:v1";
 const state = Object.assign({ read: {}, last: null, fs: 17.5 }, JSON.parse(localStorage.getItem(STORE) || "{}"));
 const save = () => localStorage.setItem(STORE, JSON.stringify(state));
 const fmtDate = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-const label = c => c.bonus ? "Bonus Story" : `Chapter ${c.n} of ${mainChapters.length}`;
+const unit = () => saga.kind === "anthology" ? "Episode" : "Chapter";
+const label = c => c.bonus ? "Bonus Story" : `${unit()} ${c.n} of ${mainChapters.length}`;
+function renderBars(el, perMonth) {
+  const max = Math.max(...perMonth.map(m => m[1]));
+  el.innerHTML = perMonth.map(([m, n]) => `<div class="bar"><b>${n}</b><i data-h="${(n / max) * 100}"></i><span>${new Date(m + "-15").toLocaleDateString("en-US", { month: "short" })}</span></div>`).join("");
+  requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll("i").forEach(i => i.style.height = `max(8px, calc(${i.dataset.h}% - 34px))`)));
+}
 
 /* ---------- Sky ---------- */
 (function sky() {
@@ -342,8 +355,11 @@ function bookHtml({ id, title, subtitle, emoji, colors }, i, soon) {
   </div></div>`;
 }
 function renderLibrary() {
-  $("#lib-title").textContent = `${DATA.author}'s Library`;
-  $("#lib-sub").textContent = `Stories written by ${DATA.author}`;
+  $("#lib-title").textContent = DATA.library.title;
+  $("#lib-sub").textContent = DATA.library.subtitle;
+  const b = DATA.blog;
+  $("#lib-jstats").innerHTML = `<span>📝 <b>${b.posts}</b> posts published</span><span>✍️ <b>${b.words.toLocaleString()}</b> words blogged</span><span>🗓️ <b>${b.perMonth.length}</b> months</span><span>🚀 since <b>${fmtDate(b.first)}</b></span>`;
+  renderBars($("#lib-bars"), b.perMonth);
   const all = DATA.sagas.flatMap(sg => sg.parts.flatMap(p => p.chapters));
   const words = DATA.sagas.reduce((a, sg) => a + sg.stats.words, 0);
   $("#lib-stats").innerHTML = `<span>📚 <b>${DATA.sagas.length}</b> book${DATA.sagas.length > 1 ? "s" : ""}</span><span>📖 <b>${all.length}</b> stories</span><span>✍️ <b>${words.toLocaleString()}</b> words</span>`;
@@ -351,7 +367,7 @@ function renderLibrary() {
     const main = sg.parts.filter(p => !p.bonus).flatMap(p => p.chapters);
     const r = main.filter(c => state.read[c.id]).length;
     return `<div class="shelf-item">${bookHtml(sg, i)}<p class="cover-title">${esc(sg.tagline)}</p>
-      <div class="mini-prog"><div class="progress"><i style="width:${(r / main.length) * 100}%"></i></div><span>${r ? `${r} / ${main.length} chapters read` : `${main.length} chapters`}</span></div>
+      <div class="mini-prog"><div class="progress"><i style="width:${(r / main.length) * 100}%"></i></div><span>${(u => r ? `${r} / ${main.length} ${u} read` : `${main.length} ${u}`)(sg.kind === "anthology" ? "episodes" : "chapters")}</span></div>
       <button class="btn gold sm" data-open="${sg.id}">📖 ${r ? "Keep reading" : "Open the book"}</button></div>`;
   }).join("") + DATA.comingSoon.map((b, i) => `<div class="shelf-item">${bookHtml(b, DATA.sagas.length + i, true)}<p class="cover-title">${esc(b.title)} · coming soon</p></div>`).join("");
   $("#lib-foot").textContent = `Updated ${fmtDate(DATA.builtAt)}`;
@@ -384,14 +400,14 @@ function renderContents() {
   if (state.last && chapters.find(c => c.id === state.last.id) && !state.read[state.last.id]) {
     cont.textContent = "▶ Continue reading"; cont.onclick = () => go(state.last.id, state.last.page);
   } else if (nxt) {
-    cont.textContent = readN ? `▶ Next: Chapter ${nxt.n ?? "Bonus"}` : "▶ Start reading"; cont.onclick = () => go(nxt.id, 0);
+    cont.textContent = readN ? `▶ Next: ${nxt.n ? unit() + " " + nxt.n : "Bonus"}` : "▶ Start reading"; cont.onclick = () => go(nxt.id, 0);
   } else { cont.textContent = "🔁 Read again"; cont.onclick = () => go(chapters[0].id, 0); }
   $("#ct-parts").innerHTML = saga.parts.map(p => `
     <div class="part"><h3>${p.emoji} ${esc(p.title)}</h3><div class="chapters">
       ${p.chapters.map(c => `
         <button class="ch ${state.read[c.id] ? "read" : ""} ${nxt && nxt.id === c.id ? "next" : ""}" data-ch="${c.id}">
           <span class="em">${c.emoji}</span>
-          <span class="meta"><span class="num">${c.n ? "Chapter " + c.n : "Bonus"} · ${fmtDate(c.date)}</span><span class="t">${esc(c.title)}</span></span>
+          <span class="meta"><span class="num">${c.n ? unit() + " " + c.n : "Bonus"} · ${fmtDate(c.date)}</span><span class="t">${esc(c.title)}</span></span>
           <span class="chk">✓</span>
         </button>`).join("")}
     </div></div>`).join("");
@@ -401,12 +417,10 @@ function renderContents() {
     <div><b>${esc(p.name)}</b><span>${p.chapters} chapter${p.chapters > 1 ? "s" : ""} · first in Ch ${p.first}</span></div></div>`;
   const hasCast = saga.cast.heroes.length + saga.cast.villains.length > 0;
   $("#cast-h").style.display = $("#ct-cast").style.display = hasCast ? "" : "none";
-  $("#ct-cast").innerHTML = `<div class="cast-label">⭐ Heroes & friends</div><div class="cast">${saga.cast.heroes.map((p, i) => person(p, i)).join("")}</div>
-    <div class="cast-label">😈 Villains</div><div class="cast">${saga.cast.villains.map((p, i) => person(p, i, true)).join("")}</div>`;
-  const max = Math.max(...s.perMonth.map(m => m[1]));
-  $("#ct-bars").innerHTML = s.perMonth.map(([m, n]) => `<div class="bar"><b>${n}</b><i data-h="${(n / max) * 100}"></i><span>${new Date(m + "-15").toLocaleDateString("en-US", { month: "short" })}</span></div>`).join("");
-  requestAnimationFrame(() => document.querySelectorAll(".bar i").forEach(i => i.style.height = `max(8px, calc(${i.dataset.h}% - 34px))`));
-  $("#ct-foot").textContent = `Chapters per month · ${fmtDate(s.first)} → ${fmtDate(s.last)} · updated ${fmtDate(DATA.builtAt)}`;
+  $("#ct-cast").innerHTML = `<div class="cast-label">${saga.cast.labels[0]}</div><div class="cast">${saga.cast.heroes.map((p, i) => person(p, i)).join("")}</div>
+    <div class="cast-label">${saga.cast.labels[1]}</div><div class="cast">${saga.cast.villains.map((p, i) => person(p, i, true)).join("")}</div>`;
+  renderBars($("#ct-bars"), s.perMonth);
+  $("#ct-foot").textContent = `${unit()}s per month · ${fmtDate(s.first)} → ${fmtDate(s.last)} · updated ${fmtDate(DATA.builtAt)}`;
 }
 $("#share-btn").onclick = async () => {
   const url = location.href.split("#")[0];
@@ -418,7 +432,7 @@ function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add
 let cur = null, pages = [], pageIdx = 0, busy = false;
 function headHtml(c) {
   const mins = Math.max(1, Math.round(c.words / 180));
-  return `<div class="ch-head"><div class="big">${c.emoji}</div><div class="k">${c.bonus ? "Bonus Story" : "Chapter " + c.n}</div>
+  return `<div class="ch-head"><div class="big">${c.emoji}</div><div class="k">${c.bonus ? "Bonus Story" : unit() + " " + c.n}</div>
     <h1>${esc(c.title)}</h1><div class="d">${fmtDate(c.date)} · ${mins} min read</div></div>`;
 }
 function blocksOf(c) {
@@ -481,10 +495,11 @@ function cliffHtml(c) {
   if (c.bonus) return `<div class="cliff"><div><div class="card"><span class="tag">✨ THE END ✨</span><blockquote>“${esc(c.cliff)}”</blockquote>
     <div class="q">Hope you enjoyed this bonus story!</div>${next ? `<button class="btn gold sm" data-next="${next.id}">Next story ▶</button>` : `<button class="btn gold sm" data-toc>📚 Back to chapters</button>`}</div>
     <div class="done">✓ Story complete</div></div></div>`;
-  return `<div class="cliff"><div><div class="card"><span class="tag">🔥 CLIFFHANGER! 🔥</span><blockquote>“${esc(c.cliff)}”</blockquote>
-    <div class="q">${isLastMain ? "To be continued… Khush is writing the next chapter right now! ✍️" : "🤔 What do you think happens next?"}</div>
-    ${next && !isLastMain ? `<button class="btn gold sm" data-next="${next.id}">Chapter ${next.n} ▶</button>` : `<button class="btn gold sm" data-toc>📚 Back to chapters</button>`}</div>
-    <div class="done">✓ Chapter ${c.n} complete · ${mainChapters.filter(x => state.read[x.id]).length} of ${mainChapters.length} read</div></div></div>`;
+  const anth = saga.kind === "anthology";
+  return `<div class="cliff"><div><div class="card"><span class="tag">${anth ? "⭐ EPISODE COMPLETE ⭐" : "🔥 CLIFFHANGER! 🔥"}</span><blockquote>“${esc(c.cliff)}”</blockquote>
+    <div class="q">${isLastMain ? (anth ? "Khush is dreaming up the next server admin… ✍️" : "To be continued… Khush is writing the next chapter right now! ✍️") : (anth ? "🤔 Who should run a server next?" : "🤔 What do you think happens next?")}</div>
+    ${next && !isLastMain ? `<button class="btn gold sm" data-next="${next.id}">${unit()} ${next.n} ▶</button>` : `<button class="btn gold sm" data-toc>📚 Back to chapters</button>`}</div>
+    <div class="done">✓ ${unit()} ${c.n} complete · ${mainChapters.filter(x => state.read[x.id]).length} of ${mainChapters.length} read</div></div></div>`;
 }
 
 /* ---------- Reader ---------- */
@@ -497,7 +512,7 @@ function fillPage(el, i) {
 }
 function updateChrome() {
   $("#r-label").textContent = label(cur); $("#r-title").textContent = cur.title;
-  $("#r-pg").textContent = pages[pageIdx] === "__CLIFF__" ? "🔥 Cliffhanger" : `Page ${pageIdx + 1} of ${pages.length - 1}`;
+  $("#r-pg").textContent = pages[pageIdx] === "__CLIFF__" ? (saga.kind === "anthology" ? "⭐ The End" : "🔥 Cliffhanger") : `Page ${pageIdx + 1} of ${pages.length - 1}`;
   $("#r-prog").style.width = `${(pageIdx / (pages.length - 1)) * 100}%`;
   $("#r-prev").disabled = pageIdx === 0 && chapters[0].id === cur.id;
   $("#r-next").style.visibility = pageIdx === pages.length - 1 ? "hidden" : "visible";
