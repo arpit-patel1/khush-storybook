@@ -1,0 +1,98 @@
+// Build: fetch published posts from Supabase → render markdown → bake into index.html
+// Usage: ENV_FILE=../network-element-ai/.env.local node scripts/build.mjs
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createClient } from "@supabase/supabase-js";
+import { Marked } from "marked";
+import { AUTHOR, SAGAS, COMING_SOON, FIXUPS } from "./sagas.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const envFile = process.env.ENV_FILE ?? path.resolve(root, "../network-element-ai/.env.local");
+const env = Object.fromEntries(
+  fs.readFileSync(envFile, "utf8").split("\n")
+    .filter((l) => l.includes("=") && !l.trim().startsWith("#"))
+    .map((l) => { const i = l.indexOf("="); return [l.slice(0, i).trim(), l.slice(i + 1).trim().replace(/^["']|["']$/g, "")]; }),
+);
+const url = env.NEXT_PUBLIC_SUPABASE_URL;
+const key = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY ?? env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+if (!url || !key) throw new Error("Missing Supabase URL/key in " + envFile);
+
+const sb = createClient(url, key);
+const { data: users, error: ue } = await sb.from("users").select("id,name").eq("name", AUTHOR.userName);
+if (ue || !users?.length) throw new Error("Author not found: " + (ue?.message ?? AUTHOR.userName));
+const { data: posts, error } = await sb.from("posts")
+  .select("id,created_at,title,content")
+  .eq("author_id", users[0].id).eq("is_published", true)
+  .order("created_at");
+if (error) throw error;
+
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const md = new Marked({ gfm: true, breaks: false });
+md.use({ renderer: { html: (t) => esc(typeof t === "string" ? t : t.text) } }); // no raw HTML
+
+const plain = (s) => s.replace(/[#*_>`|~\-]+/g, " ").replace(/\s+/g, " ").trim();
+const wordCount = (s) => plain(s).split(" ").filter(Boolean).length;
+function cliffhanger(content) {
+  const paras = content.trim().split(/\n\s*\n/).map(plain).filter((p) => p.length > 30);
+  const last = paras.at(-1) ?? "";
+  const sentences = last.match(/[^.!?]+[.!?]+[\s"”'😱🔥⏳🌎🗺️😈🧐⛰️⚔️🎮❤️]*/gu) ?? [last];
+  let out = "";
+  for (let i = sentences.length - 1; i >= 0; i--) {
+    const next = (sentences[i] + out).trim();
+    if (out && next.length > 230) break;
+    out = " " + sentences[i].trim() + out;
+  }
+  return out.trim();
+}
+
+const byTitle = new Map(posts.map((p) => [p.title.trim(), p]));
+const sagas = SAGAS.map((saga) => {
+  let n = 0;
+  const parts = saga.parts.map((part) => ({
+    title: part.title, emoji: part.emoji, bonus: !!part.bonus,
+    chapters: part.chapters.map(([title, emoji]) => {
+      const p = byTitle.get(title);
+      if (!p) throw new Error(`Post not found: "${title}"`);
+      let content = FIXUPS.reduce((t, [a, b]) => t.split(a).join(b), p.content).replace(/\r\n?/g, "\n").trim().replace(/^#{1,2}[ \t]+[^\n]*\n/, ""); // drop leading H1 (shown in header)
+      return {
+        id: p.id, n: part.bonus ? null : ++n, title, emoji,
+        date: p.created_at.slice(0, 10),
+        words: wordCount(content),
+        html: md.parse(content),
+        cliff: cliffhanger(content),
+      };
+    }),
+  }));
+  const all = parts.flatMap((p) => p.chapters);
+  const main = parts.filter((p) => !p.bonus).flatMap((p) => p.chapters);
+  const castCount = (name) => {
+    const re = new RegExp(`\\b${name}\\b`, name === name.toUpperCase() ? "" : "i");
+    const hits = main.filter((c) => re.test(c.html));
+    return hits.length ? { name, chapters: hits.length, first: hits[0].n, firstTitle: hits[0].title } : null;
+  };
+  const cast = {
+    heroes: saga.cast.heroes.map(castCount).filter(Boolean),
+    villains: saga.cast.villains.map(castCount).filter(Boolean),
+  };
+  return {
+    id: saga.id, title: saga.title, subtitle: saga.subtitle, tagline: saga.tagline, theme: saga.theme,
+    parts, cast,
+    stats: {
+      chapters: main.length,
+      words: all.reduce((a, c) => a + c.words, 0),
+      first: main[0].date, last: main.at(-1).date,
+      perMonth: Object.entries(main.reduce((m, c) => ((m[c.date.slice(0, 7)] = (m[c.date.slice(0, 7)] ?? 0) + 1), m), {})),
+    },
+  };
+});
+
+const data = { author: AUTHOR.name, builtAt: new Date().toISOString().slice(0, 10), sagas, comingSoon: COMING_SOON };
+const tpl = fs.readFileSync(path.join(root, "src/template.html"), "utf8");
+const json = JSON.stringify(data).replace(/</g, "\\u003c");
+fs.writeFileSync(path.join(root, "index.html"), tpl.replace("/*__DATA__*/null", json));
+for (const s of sagas) {
+  console.log(`${s.title}: ${s.stats.chapters} chapters, ${s.stats.words} words`);
+  console.log("cast:", [...s.cast.heroes, ...s.cast.villains].map((c) => `${c.name}(${c.chapters})`).join(" "));
+}
+console.log("wrote index.html");
